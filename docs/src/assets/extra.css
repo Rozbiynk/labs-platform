@@ -1,0 +1,95 @@
+/* Палитра темы (мятный акцент и нейтральный графит). */
+:root,
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: #08724c;
+  --md-primary-fg-color--light: #0b8a5d;
+  --md-primary-fg-color--dark: #065a3c;
+  --md-accent-fg-color: #08724c;
+  --lab-ok: #08724c;
+  --lab-fail: #a04c00;
+  --lab-muted: #5d6970;
+  --lab-track: #dde3e7;
+}
+
+[data-md-color-scheme="slate"] {
+  --md-hue: 200;
+  --md-default-bg-color: #16181a;
+  --md-primary-fg-color: #1f2224;
+  --md-primary-fg-color--light: #262a2d;
+  --md-primary-fg-color--dark: #16181a;
+  --md-primary-bg-color: #eceff1;
+  --md-accent-fg-color: #4fdc9c;
+  --md-typeset-a-color: #4fdc9c;
+  --lab-ok: #4fdc9c;
+  --lab-fail: #f0a35e;
+  --lab-muted: #9aa4ab;
+  --lab-track: #2f3438;
+}
+
+/* Material ставит color-scheme только на body: корень (холст, полоса прокрутки страницы) оставался светлым. */
+:root:has(> body[data-md-color-scheme="slate"]) { color-scheme: dark; }
+:root:has(> body[data-md-color-scheme="default"]) { color-scheme: light; }
+
+.lab-dash__summary { font-size: 0.85rem; }
+.lab-dash__table { width: 100%; }
+.lab-dash__num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lab-dash__state { color: var(--lab-muted); }
+.lab-dash__state--err { color: var(--lab-fail); }
+.md-typeset .lab-dash__btn { padding: 0.2em 0.8em; font-size: 0.7rem; margin: 0; }
+.md-typeset .lab-dash__btn:disabled { opacity: 0.4; cursor: default; pointer-events: none; }
+/* В тёмной теме цвет .md-button — фон шапки (#1f2224): кнопка почти не видна. */
+[data-md-color-scheme="slate"] .md-typeset .lab-dash__btn { color: var(--md-typeset-a-color); }
+/* Заголовок строки выглядит как прежняя ячейка; :where() — чтобы не перебить .lab-dash__title на телефоне. */
+:where(.lab-dash__table th[scope="row"]) { font-weight: inherit; text-align: start; }
+.lab-dash__history h3 { scroll-margin-top: 3.6rem; }
+
+.lab-bar { display: block; height: 4px; margin-top: 4px; border-radius: 2px; background: var(--lab-track); overflow: hidden; min-width: 4rem; }
+.lab-bar__fill { display: block; height: 100%; background: var(--lab-fail); transition: width 300ms ease; }
+.lab-bar__fill.is-ok { background: var(--lab-ok); }
+
+.lab-badge { display: inline-block; padding: 0 0.5em; border-radius: 0.6em; font-size: 0.7rem; border: 1px solid currentColor; white-space: nowrap; }
+.lab-badge--ok { color: var(--lab-ok); }
+.lab-badge--fail { color: var(--lab-fail); }
+.lab-badge--none { color: var(--lab-muted); }
+
+.lab-hist__item summary { display: flex; flex-wrap: wrap; gap: 0.4em 1em; align-items: center; }
+.lab-hist__host { color: var(--lab-muted); font-size: 0.7rem; }
+.md-typeset .lab-hist__checks { list-style: none; margin-left: 0; }
+.md-typeset .lab-hist__checks li { margin-left: 0; }
+.lab-hist__mark { display: inline-block; width: 1.4em; }
+.is-ok > .lab-hist__mark { color: var(--lab-ok); }
+.is-fail > .lab-hist__mark { color: var(--lab-fail); }
+.lab-hist__msg { color: var(--lab-muted); font-size: 0.7rem; margin-left: 1.4em; }
+
+@media (prefers-reduced-motion: reduce) { .lab-bar__fill { transition: none; } }
+/* Режим высокой контрастности стирает фоны: полоса балла пропала бы. */
+@media (forced-colors: active) {
+  .lab-bar { forced-color-adjust: none; background: Canvas; outline: 1px solid CanvasText; }
+  .lab-bar__fill, .lab-bar__fill.is-ok { background: Highlight; }
+}
+
+/* Телефон: строка таблицы превращается в карточку. */
+@media (max-width: 44.9375em) {
+  .md-typeset .lab-dash__table { display: block; border: 0; }
+  .md-typeset .lab-dash__table thead { display: none; }
+  .md-typeset .lab-dash__table tbody { display: block; }
+  .md-typeset .lab-dash__table tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.3rem 0.8rem;
+    align-items: center;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--lab-track);
+  }
+  .md-typeset .lab-dash__table :is(td, th) { display: block; padding: 0; border: 0; }
+  .lab-dash__title { grid-column: 1 / -1; font-weight: 600; }
+  .lab-dash__score { grid-column: 1; }
+  .lab-dash__status { grid-column: 2; justify-self: end; }
+  .lab-dash__tries, .lab-dash__last { font-size: 0.7rem; color: var(--lab-muted); }
+  .lab-dash__tries::before { content: attr(data-label); }
+  .lab-dash__last { justify-self: start; }
+  .lab-dash__act { grid-column: 2; grid-row: 3 / span 2; justify-self: end; }
+}
+
+/* Встроенный код: перенос только по пробелам (см. code-wrap.js). */
+.md-typeset code .nobr { white-space: nowrap; }

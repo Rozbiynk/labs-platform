@@ -1,0 +1,13 @@
+.git
+**/__pycache__
+**/*.pyc
+.pytest_cache
+build
+docs/mkdocs.yml
+docs/src/week*
+cli/labcheck/_labs
+cli/build
+**/*.egg-info
+deploy/.env
+deploy/data
+tests/fixtures/out

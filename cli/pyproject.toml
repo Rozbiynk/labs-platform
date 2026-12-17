@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68", "pyyaml"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "labcheck"
+version = "0.1.0"
+description = "Автопроверка лабораторных по DevOps"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+labcheck = "labcheck.cli:main"
+
+[tool.setuptools]
+packages = ["labcheck"]
+include-package-data = true
+
+[tool.setuptools.package-data]
+labcheck = ["_labs/*.json", "_labs/*.py", "_labs/checks/*/*.py"]

@@ -1,0 +1,48 @@
+# Запуск: docker compose -f deploy/compose.yaml up -d --build (или deploy/deploy.sh).
+#
+# Порт открыт только на 127.0.0.1. Два варианта связи с Cloudflare Access:
+#  * за обратным прокси на хосте (Caddy/nginx с HTTPS -> http://127.0.0.1:8542);
+#  * со встроенным cloudflared в compose: `--profile tunnel`, токен TUNNEL_TOKEN в .env,
+#    public hostname в панели: `labs.example.com -> http://app:8000`.
+name: labs
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: labs-app:latest
+    restart: unless-stopped
+    user: "${APP_UID:-1000}:${APP_GID:-1000}"
+    env_file: .env
+    environment:
+      DB_PATH: /data/labs.db
+    volumes:
+      - ./data:/data
+    ports:
+      - "127.0.0.1:${APP_PORT:-8542}:8000"
+    mem_limit: 256m
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3).status == 200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  cloudflared:
+    profiles: [tunnel]
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    depends_on:
+      app:
+        condition: service_healthy
+    mem_limit: 128m

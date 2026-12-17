@@ -1,0 +1,8 @@
+[Unit]
+Description=Бэкап базы labs-platform
+
+[Service]
+Type=oneshot
+User=labs
+ExecStart=/opt/labs-platform/deploy/backup-db.sh
+Nice=10
